@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Senior Frontend Engineering Mastery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #030712;
+            --surface-color: #111827;
+            --border-color: #1f2937;
+            --primary-color: #a78bfa;
+            --primary-hover: #c4b5fd;
+            --text-heading: #f9fafb;
+            --text-body: #9ca3af;
+            --text-muted: #6b7280;
+            --success-color: #10b981;
+            --accent-color: #3b82f6;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+            --font-mono: 'Fira Code', monospace;
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-body);
+            font-family: var(--font-main);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        header {
+            margin-bottom: 5rem;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: rgba(167, 139, 250, 0.1);
+            color: var(--primary-color);
+            border: 1px border var(--primary-color);
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            color: var(--text-heading);
+            font-size: 3.5rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+        }
+
+        .header-sub {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Progress Tracker */
+        #progress-sticky {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            width: 240px;
+            z-index: 100;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5);
+            display: none;
+        }
+
+        @media (min-width: 1400px) {
+            #progress-sticky { display: block; }
+        }
+
+        .progress-bar-bg {
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 3px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--primary-color);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* Section Styling */
+        section {
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+            border-radius: 1.5rem;
+            background: var(--surface-color);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        section:hover {
+            border-color: rgba(167, 139, 250, 0.3);
+        }
+
+        .section-header {
+            padding: 2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            user-select: none;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .section-number {
+            font-family: var(--font-mono);
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .section-header h2 {
+            color: var(--text-heading);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .chevron {
+            width: 20px;
+            height: 20px;
+            stroke: var(--text-muted);
+            transition: transform 0.3s ease;
+        }
+
+        .section-content {
+            padding: 0 2rem 2rem;
+            display: none;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .section.open .section-content {
+            display: block;
+        }
+
+        .section.open .chevron {
+            transform: rotate(180deg);
+        }
+
+        /* Content Blocks */
+        .prose > * + * {
+            margin-top: 1.5rem;
+        }
+
+        .prose h3 {
+            color: var(--text-heading);
+            font-size: 1.25rem;
+            margin-top: 2.5rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: 1rem;
+        }
+
+        .card-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        /* Code Block */
+        .code-container {
+            background: #000;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            color: #d1d5db;
+            position: relative;
+            border: 1px solid var(--border-color);
+            overflow-x: auto;
+            margin: 1.5rem 0;
+        }
+
+        .code-header {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .code-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot-red { background: #ff5f56; }
+        .dot-yellow { background: #ffbd2e; }
+        .dot-green { background: #27c93f; }
+
+        /* Task Box */
+        .task-box {
+            background: rgba(16, 185, 129, 0.05);
+            border: 1px border var(--success-color);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        .task-title {
+            color: var(--success-color);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Form Elements */
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1rem 0;
+            cursor: pointer;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary-color);
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 4rem;
+        }
+
+        .btn {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-heading);
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn:hover {
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: var(--bg-color);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        /* Typography Utilities */
+        .text-gradient {
+            background: linear-gradient(to right, #a78bfa, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        footer {
+            margin-top: 8rem;
+            padding-top: 4rem;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="progress-sticky">
+        <h4 style="color: var(--text-heading); font-size: 0.875rem;">Your Mastery Journey</h4>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="pb-fill"></div>
+        </div>
+        <p style="font-size: 0.75rem;"><span id="progress-percent">0%</span> of Path Completed</p>
+    </div>
+
+    <div class="container">
+        <header class="animate-fade">
+            <span class="badge">Curriculum v2026.1</span>
+            <h1>The <span class="text-gradient">Senior Frontend</span> Engineer<br>Mastery Path</h1>
+            <p class="header-sub">
+                Think like an architect. Build like a craftsman. Mastering the engine behind the interface.
+            </p>
+        </header>
+
+        <!-- SEC 0: OVERVIEW -->
+        <section class="section animate-fade open" id="sec-0">
+            <div class="section-header" onclick="toggleSection('sec-0')">
+                <div class="section-title">
+                    <span class="section-number">00</span>
+                    <h2>Learning Path Overview</h2>
+                </div>
+                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+            </div>
+            <div class="section-content">
+                <div class="prose">
+                    <p>
+                        A Senior Frontend Engineer isn't just someone who knows React hooks. They are engineers who understand **resource constraints**, **execution environments**, and **user psychology**. This curriculum is designed to move you from <i>implementing features</i> to <i>designing systems</i>.
+                    </p>
+                    <div class="grid-2">
+                        <div class="card">
+                            <span class="card-label">Tier 1: The Engine</span>
+                            <h4 style="color: var(--text-heading)">JS & TS Systems</h4>
+                            <p style="font-size: 0.875rem; margin-top: 0.5rem;">Understanding memory, execution contexts, and rigid type safety protocols.</p>
+                        </div>
+                        <div class="card">
+                            <span class="card-label">Tier 2: The Painter</span>
+                            <h4 style="color: var(--text-heading)">UX & Design Systems</h4>
+                            <p style="font-size: 0.875rem; margin-top: 0.5rem;">Visual fidelity, accessibility at scale, and advanced CSS orchestration.</p>
+                        </div>
+                        <div class="card">
+                            <span class="card-label">Tier 3: The Framework</span>
+                            <h4 style="color: var(--text-heading)">React Fiber & Patterns</h4>
+                            <p style="font-size: 0.875rem; margin-top: 0.5rem;">Deep dive into re-conciliation, scheduling, and component composition.</p>
+                        </div>
+                        <div class="card">
+                            <span class="card-label">Tier 4: The Architect</span>
+                            <h4 style="color: var(--text-heading)">Perf, Sec & Scale</h4>
+                            <p style="font-size: 0.875rem; margin-top: 0.5rem;">Core Web Vitals, Micro-frontends, CI/CD, and Security hardening.</p>
+                        </div>
+                    </div>
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="check-0" onchange="updateProgress()">
+                        <label for="check-0">I understand the strategic tiers of the Frontend Mastery journey.</label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEC 1: JS & TS -->
+        <section class="section animate-fade" id="sec-1">
+            <div class="section-header" onclick="toggleSection('sec-1')">
+                <div class="section-title">
+                    <span class="section-number">01</span>
+                    <h2>JavaScript & TypeScript Engine Deep Dive</h2>
+                </div>
+                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+            </div>
+            <div class="section-content">
+                <div class="prose">
+                    <h3>Execution Context & Memory Management</h3>
+                    <p>
+                        Every bug in a high-performance app starts with a misunderstanding of how the browser allocates memory and executes code.
+                    </p>
+                    
+                    <div class="grid-2">
+                        <div>
+                            <h4 style="color: var(--text-heading); margin-bottom: 0.5rem;">The Call Stack</h4>
+                            <p style="font-size: 0.875rem;">A <b>LIFO (Last In, First Out)</b> mechanism that tracks where we are in the script. When a function is called, it's pushed; when it returns, it's popped. Stack overflow happens when recursion has no base case.</p>
+                        </div>
+                        <div>
+                            <h4 style="color: var(--text-heading); margin-bottom: 0.5rem;">The Memory Heap</h4>
+                            <p style="font-size: 0.875rem;">Unstructured memory where large objects and closures live. Leakages occur when references to unused objects are kept (Stale Closures, Uncleared Event Listeners).</p>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top: 2rem; border-left: 4px solid var(--accent-color);">
+                        <span class="card-label" style="color: var(--accent-color);">Mental Model: The Restaurant Kitchen</span>
+                        <p style="font-size: 0.9rem;">
+                            The <b>Call Stack</b> is the Chef. He can only do one thing at a time (Single Threaded). The <b>Web APIs</b> (like Fetch) are the Waiters. They take orders to the kitchen but don't block the Chef. When an order is ready, it goes to the <b>Task Queue</b> (Callback Queue). The <b>Event Loop</b> is the Maitre D' who checks if the Chef is free before handing him a finished dish to serve.
+                        </p>
+                    </div>
+
+                    <h3>Asynchronous Orchestration</h3>
+                    <p>
+                        Seniors rarely use raw <code>Async/Await</code> without considering error boundaries and race conditions.
+                    </p>
+
+                    <div class="code-container">
+                        <div class="code-header">
+                            <div class="code-dot dot-red"></div>
+                            <div class="code-dot dot-yellow"></div>
+                            <div class="code-dot dot-green"></div>
+                        </div>
+                        <pre><code>// Pattern: Abortable Fetch with Type Safety
+async function fetchData&lt;T&gt;(url: string, signal: AbortSignal): Promise&lt;T&gt; {
+  try {
+    const response = await fetch(url, { signal });
+    if (!response.ok) throw new Error("Network response was not ok");
+    
+    // Using Discriminated Unions for result handling
+    return await response.json() as T;
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') {
+      console.log('Fetch aborted');
+    }
+    throw error;
+  }
+}
+
+// React usage pattern: The Clean Sweep
+useEffect(() => {
+  const controller = new AbortController();
+  
+  loadData(controller.signal);
+  
+  return () => controller.abort(); // Prevent "Updating Unmounted Component" leaks
+}, [id]);</code></pre>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <h4 style="color: var(--warning-color); margin-bottom: 1rem;">Mistakes to Avoid</h4>
+                            <ul style="font-size: 0.875rem; padding-left: 1.25rem;">
+                                <li>Mixing <code>.then()</code> with <code>await</code> in the same block.</li>
+                                <li>Forgetting that <code>await</code> in a loop triggers serial execution (use <code>Promise.all</code> for parallel).</li>
+                                <li>Declaring types as <code>any</code> when <code>unknown</code> + Narrowing is safer.</li>
+                            </ul>
+                        </div>
+                        <div class="card">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem;">Why This Matters</h4>
+                            <p style="font-size: 0.875rem;">In real world SaaS, memory leaks in a "Tab-heavy" user workflow can cause browser crashes or massive latency. Understanding the Event Loop allows you to optimize UI frames to stay at **60FPS**.</p>
+                        </div>
+                    </div>
+
+                    <div class="task-box">
+                        <div class="task-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                            Hands-On Exercise: The Throttler
+                        </div>
+                        <p style="font-size: 0.95rem; margin-bottom: 1.5rem;">
+                            Implement a <b>TypeScript Generic</b> throttle function that limits how often a function can be called. It must preserve the <code>this</code> context and arguments of the original function.
+                        </p>
+                        <button class="btn btn-primary" onclick="alert('Solution coming in the next module iteration! Try to code it in your console first.')">Reveal Hint</button>
+                    </div>
+
+                    <div class="checkbox-container" style="margin-top: 3rem;">
+                        <input type="checkbox" id="check-1" onchange="updateProgress()">
+                        <label for="check-1">I have mastered the Event Loop and Asynchronous type safety.</label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER & PROGRESS -->
+        <footer>
+            <div class="nav-buttons">
+                <button class="btn" disabled>← Previous Module</button>
+                <button class="btn btn-primary" onclick="alert('Module 2 (Responsive Design & CSS Systems) is being prepared...')">Next Module: Responsive Design →</button>
+            </div>
+            <p style="margin-top: 4rem;">&copy; 2026 Senior Engineering Residency. Strictly for dedicated learners.</p>
+        </footer>
+    </div>
+
+    <script>
+        function toggleSection(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('open');
+            
+            // Auto close others if you want a true accordion
+            // const sections = document.querySelectorAll('.section');
+            // sections.forEach(s => { if(s.id !== id) s.classList.remove('open'); });
+        }
+
+        function updateProgress() {
+            const checks = document.querySelectorAll('input[type="checkbox"]');
+            const total = checks.length;
+            let checkedCount = 0;
+            
+            checks.forEach(c => {
+                if (c.checked) checkedCount++;
+            });
+
+            const percent = Math.round((checkedCount / total) * 100);
+            document.getElementById('pb-fill').style.width = percent + '%';
+            document.getElementById('progress-percent').innerText = percent + '%';
+
+            // Save state
+            const state = Array.from(checks).map(c => c.checked);
+            localStorage.setItem('frontend_mastery_progress', JSON.stringify(state));
+        }
+
+        // Restore Progress
+        window.onload = () => {
+            const saved = localStorage.getItem('frontend_mastery_progress');
+            if (saved) {
+                const state = JSON.parse(saved);
+                const checks = document.querySelectorAll('input[type="checkbox"]');
+                state.forEach((val, i) => {
+                    if (checks[i]) {
+                        checks[i].checked = val;
+                        // Keep content open if item checked
+                        // if(val) document.getElementById(`sec-${i}`).classList.add('open');
+                    }
+                });
+                updateProgress();
+            }
+        };
+    </script>
+</body>
+</html>
